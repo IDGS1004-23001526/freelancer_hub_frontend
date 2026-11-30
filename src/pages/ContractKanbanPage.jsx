@@ -19,10 +19,13 @@ import {
   Calendar,
   GripVertical,
   Scale,
+  AlertTriangle,
+  ListOrdered,
 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import BlindReviewModal from '../features/reviews/BlindReviewModal.jsx';
 import DeliveryInspectionModal from '../features/contracts/components/DeliveryInspectionModal.jsx';
+import OpenDisputeModal from '../features/contracts/components/OpenDisputeModal.jsx';
 import Toast from '../features/ui/Toast.jsx';
 import { useContractStore } from '../stores/contract.store.js';
 import { useAuthStore } from '../stores/auth.store.js';
@@ -71,6 +74,7 @@ export default function ContractKanbanPage() {
   const [draggedMilestoneId, setDraggedMilestoneId] = useState(null);
   const [dragOverColumn, setDragOverColumn] = useState(null);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isDisputeModalOpen, setIsDisputeModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showApiError = (title, err) => {
@@ -299,6 +303,35 @@ export default function ContractKanbanPage() {
           </div>
         </div>
 
+        {isDisputeModalOpen && activeContract && (
+          <OpenDisputeModal
+            contract={activeContract}
+            onClose={() => setIsDisputeModalOpen(false)}
+            onOpened={async () => {
+              setIsDisputeModalOpen(false);
+              await loadContracts(activeContract.id);
+              setToast({
+                type: 'success',
+                title: 'Disputa abierta',
+                message: 'Los fondos quedaron congelados. Un mediador revisará el caso.',
+              });
+            }}
+          />
+        )}
+
+        {activeContract?.status === 'DISPUTED' && (
+          <div role="status" className="flex items-start gap-3 rounded-3xl border border-red-300 bg-red-50 p-5 text-red-900" data-testid="dispute-banner">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <div className="text-xs space-y-1">
+              <div className="font-extrabold text-sm">Contrato en disputa</div>
+              <div>Los fondos en custodia están congelados hasta que el mediador dictamine.</div>
+              {activeContract.disputeReason && (
+                <div className="italic">Motivo: “{activeContract.disputeReason}”</div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Cabecera del Contrato y Resumen de Fondos en Custodia */}
         {activeContract && (
           <section className="bg-white rounded-3xl p-6 md:p-7 border border-[#C9B8A6]/60 shadow-[0_12px_35px_-15px_rgba(90,15,36,0.08)] space-y-5">
@@ -312,14 +345,18 @@ export default function ContractKanbanPage() {
 
                   <span
                     className={`px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
-                      allCompleted
+                      activeContract.status === 'DISPUTED'
+                        ? 'bg-red-100 text-red-900 border border-red-300'
+                        : allCompleted
                         ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
                         : activeContract.status === 'DRAFT'
                           ? 'bg-amber-100 text-amber-950 border border-amber-300'
                           : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
                     }`}
                   >
-                    {allCompleted
+                    {activeContract.status === 'DISPUTED'
+                      ? 'En disputa — fondos congelados'
+                      : allCompleted
                       ? 'Todas las entregas aprobadas'
                       : activeContract.status === 'DRAFT'
                         ? 'Pendiente de Fondeo Escrow'
@@ -352,6 +389,31 @@ export default function ContractKanbanPage() {
 
               {/* Botones de Control de Alcance y Calificación Ciega */}
               <div className="flex flex-wrap items-center gap-3 shrink-0">
+                {/* HU-09: priorización RICE (solo en borrador) */}
+                {activeContract.status === 'DRAFT' && (
+                  <Link
+                    to={`/contracts/${activeContract.id}/rice`}
+                    data-testid="btn-open-rice"
+                    className="py-2.5 px-4 rounded-2xl text-xs font-extrabold transition-all inline-flex items-center gap-2 bg-[#F3EFE6] hover:bg-[#e8dfd1] text-[#5A0F24] border border-[#C9B8A6]"
+                  >
+                    <ListOrdered className="w-4 h-4 text-[#8C2C45]" />
+                    <span>Priorizar hitos (RICE)</span>
+                  </Link>
+                )}
+
+                {/* HU-12: disputa (contrato fondeado o en ejecución) */}
+                {['FUNDED', 'ACTIVE', 'IN_PROGRESS'].includes(activeContract.status) && !allCompleted && (
+                  <button
+                    type="button"
+                    onClick={() => setIsDisputeModalOpen(true)}
+                    data-testid="btn-open-dispute"
+                    className="py-2.5 px-4 rounded-2xl text-xs font-extrabold transition-all inline-flex items-center gap-2 bg-white hover:bg-red-50 text-red-800 border border-red-300 cursor-pointer"
+                  >
+                    <AlertTriangle className="w-4 h-4" />
+                    <span>Abrir disputa</span>
+                  </button>
+                )}
+
                 <Link
                   to={`/contracts/${activeContract.id}/scope`}
                   data-testid="btn-open-scope-control"

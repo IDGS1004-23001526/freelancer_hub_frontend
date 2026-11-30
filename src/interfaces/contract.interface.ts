@@ -24,6 +24,8 @@ export interface ContractMilestone {
   status: KanbanMilestoneStatus;
   delivery?: MilestoneDelivery;
   approvedAt?: string;
+  /** HU-09: puntaje RICE calculado por el backend (null si no se ha priorizado) */
+  riceScore?: number | null;
 }
 
 export interface BlindReviewRecord {
@@ -54,8 +56,13 @@ export interface ActiveContractDetail {
   clientName: string;
   totalAmount: number;
   currency: string;
-  status: 'DRAFT' | 'FUNDED' | 'ACTIVE' | 'IN_PROGRESS' | 'COMPLETED';
+  status: 'DRAFT' | 'FUNDED' | 'ACTIVE' | 'IN_PROGRESS' | 'COMPLETED' | 'DISPUTED';
   fundedAt?: string;
+  escrowBalance?: number;
+  /** HU-12: datos de la disputa abierta, si existe */
+  disputeReason?: string | null;
+  disputeOpenedById?: string | null;
+  disputeOpenedAt?: string | null;
   createdAt: string;
   milestones: ContractMilestone[];
   review?: BlindReviewRecord | null;

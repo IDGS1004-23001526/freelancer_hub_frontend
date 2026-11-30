@@ -422,8 +422,14 @@ function mapBackendContractToFrontend(contract: any): ActiveContractDetail {
           ? 'DRAFT'
           : contract.status === 'FUNDED'
             ? 'FUNDED'
-            : 'ACTIVE',
+            : contract.status === 'DISPUTED'
+              ? 'DISPUTED'
+              : 'ACTIVE',
     fundedAt: contract.fundedAt,
+    escrowBalance: contract.escrowBalance != null ? Number(contract.escrowBalance) : undefined,
+    disputeReason: contract.disputeReason ?? null,
+    disputeOpenedById: contract.disputeOpenedById ?? null,
+    disputeOpenedAt: contract.disputeOpenedAt ?? null,
     createdAt: contract.createdAt || new Date().toISOString(),
     milestones: (contract.milestones || []).map((m: any) => {
       const kanbanStatus: KanbanMilestoneStatus =
@@ -476,6 +482,7 @@ function mapBackendContractToFrontend(contract: any): ActiveContractDetail {
         status: kanbanStatus,
         delivery,
         approvedAt: m.approvedAt,
+        riceScore: m.riceScore ?? null,
       };
     }),
   };

@@ -15,6 +15,8 @@ import {
   User,
   ShieldCheck,
   Sparkles,
+  Wallet,
+  Gavel,
 } from 'lucide-react';
 import { useAuthStore } from '../stores/auth.store.js';
 import NotificationsDropdown from '../features/notifications/components/NotificationsDropdown.jsx';
@@ -29,8 +31,9 @@ export default function DashboardLayout({ children }) {
   const isClient = user?.role === 'CLIENT' || user?.role === 'CLIENTE';
   const displayName = user?.fullName || (isClient ? 'Sofía Ramírez' : 'Freelancer');
   const displayEmail = user?.email || (isClient ? 'sofia@estudionexus.com' : 'usuario@freelancerhub.com');
-  const portalBadge = isClient ? 'Portal Clientes' : 'Portal Freelancer';
-  const roleStatusText = isClient ? 'Cliente Activo' : 'Freelancer Activo';
+  const isMediator = user?.role === 'ADMIN';
+  const portalBadge = isMediator ? 'Portal Mediación' : isClient ? 'Portal Clientes' : 'Portal Freelancer';
+  const roleStatusText = isMediator ? 'Mediador' : isClient ? 'Cliente Activo' : 'Freelancer Activo';
 
   const getInitials = (name) => {
     const parts = name.trim().split(/\s+/);
@@ -84,6 +87,12 @@ export default function DashboardLayout({ children }) {
       icon: CreditCard,
     },
     {
+      label: 'Billetera',
+      fullLabel: 'Saldo, reembolsos y movimientos',
+      path: '/wallet',
+      icon: Wallet,
+    },
+    {
       label: 'Mensajes',
       fullLabel: 'Mensajes y Chat',
       path: '/messages',
@@ -119,9 +128,9 @@ export default function DashboardLayout({ children }) {
     },
     {
       label: 'Billetera',
-      fullLabel: 'Billetera y Fondos en Custodia',
-      path: '/payment-methods',
-      icon: CreditCard,
+      fullLabel: 'Saldo, retiros y fondos en custodia',
+      path: '/wallet',
+      icon: Wallet,
     },
     {
       label: 'Mensajes',
@@ -131,7 +140,19 @@ export default function DashboardLayout({ children }) {
     },
   ];
 
-  const navItems = isClient ? clientNavItems : freelancerNavItems;
+  // Mediador (ADMIN): panel de disputas además de la navegación general
+  const adminNavItems = [
+    ...freelancerNavItems.filter((item) => ['/dashboard', '/messages'].includes(item.path)),
+    {
+      label: 'Disputas',
+      fullLabel: 'Mediación de disputas',
+      path: '/admin/disputes',
+      icon: Gavel,
+    },
+  ];
+
+  const isAdmin = user?.role === 'ADMIN';
+  const navItems = isAdmin ? adminNavItems : isClient ? clientNavItems : freelancerNavItems;
 
   return (
     <div className="min-h-screen bg-[#f6f2ee] text-[#2b1b1e] flex flex-col justify-between selection:bg-[#8C2C45]/20 selection:text-[#5A0F24] overflow-x-hidden">

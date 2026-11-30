@@ -17,6 +17,9 @@ import ContractScopePage from '../pages/ContractScopePage.jsx';
 import ContractFundingPage from '../pages/ContractFundingPage.jsx';
 import MessagesPage from '../pages/MessagesPage.jsx';
 import FreelancerProjectsPage from '../pages/FreelancerProjectsPage.jsx';
+import RicePrioritizationPage from '../pages/RicePrioritizationPage.jsx';
+import WalletPage from '../pages/WalletPage.jsx';
+import AdminDisputesPage from '../pages/AdminDisputesPage.jsx';
 import { useAuthStore } from '../stores/auth.store.js';
 
 function RequireAuth({ isAuthenticated }) {
@@ -30,6 +33,7 @@ function RequireAuth({ isAuthenticated }) {
 export default function AppRoutes() {
   const { isAuthenticated, user } = useAuthStore();
   const isClient = user?.role === 'CLIENT' || user?.role === 'CLIENTE';
+  const isAdmin = user?.role === 'ADMIN';
   const isFreelancer =
     user?.role === 'FREELANCER' || (Boolean(user) && !isClient && user?.role !== 'ADMIN');
 
@@ -79,6 +83,13 @@ export default function AppRoutes() {
         <Route path="/contracts" element={<ContractKanbanPage />} />
         <Route path="/contracts/scope" element={<ContractScopePage />} />
         <Route path="/contracts/:id/scope" element={<ContractScopePage />} />
+        {/* Módulos nuevos solicitados por el cliente */}
+        <Route path="/contracts/:id/rice" element={<RicePrioritizationPage />} />
+        <Route path="/wallet" element={<WalletPage />} />
+        <Route
+          path="/admin/disputes"
+          element={isAdmin ? <AdminDisputesPage /> : <Navigate to="/dashboard" replace />}
+        />
         <Route path="/contracts/:id" element={<ContractKanbanPage />} />
         <Route
           path="/contracts/:id/fund"

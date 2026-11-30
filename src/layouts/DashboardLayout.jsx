@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
@@ -20,6 +20,12 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../stores/auth.store.js';
 import NotificationsDropdown from '../features/notifications/components/NotificationsDropdown.jsx';
+import UserAvatar from '../features/ui/UserAvatar.jsx';
+import { profileApi } from '../api/profile.api.js';
+import { AVATAR_UPDATED_EVENT } from '../utils/local-profile.js';
+
+// Foto del usuario en sesión, compartida entre páginas para no pedirla en cada navegación
+const avatarCache = { userId: null, url: null };
 
 export default function DashboardLayout({ children }) {
   const location = useLocation();
@@ -27,6 +33,33 @@ export default function DashboardLayout({ children }) {
   const { user, logout } = useAuthStore();
 
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(avatarCache.userId === user?.id ? avatarCache.url : null);
+
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let cancelled = false;
+    if (avatarCache.userId !== user.id) {
+      profileApi
+        .getMyProfile()
+        .then((res) => {
+          if (cancelled) return;
+          avatarCache.userId = user.id;
+          avatarCache.url = res?.data?.avatarUrl ?? null;
+          setAvatarUrl(avatarCache.url);
+        })
+        .catch(() => {});
+    }
+    const onUpdated = (e) => {
+      avatarCache.userId = user.id;
+      avatarCache.url = e.detail ?? null;
+      setAvatarUrl(avatarCache.url);
+    };
+    window.addEventListener(AVATAR_UPDATED_EVENT, onUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(AVATAR_UPDATED_EVENT, onUpdated);
+    };
+  }, [user?.id]);
 
   const isClient = user?.role === 'CLIENT' || user?.role === 'CLIENTE';
   const displayName = user?.fullName || (isClient ? 'Sofía Ramírez' : 'Freelancer');
@@ -34,14 +67,6 @@ export default function DashboardLayout({ children }) {
   const isMediator = user?.role === 'ADMIN';
   const portalBadge = isMediator ? 'Portal Mediación' : isClient ? 'Portal Clientes' : 'Portal Freelancer';
   const roleStatusText = isMediator ? 'Mediador' : isClient ? 'Cliente Activo' : 'Freelancer Activo';
-
-  const getInitials = (name) => {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -247,11 +272,13 @@ export default function DashboardLayout({ children }) {
                 title="Cuenta y opciones"
               >
                 <div className="relative shrink-0 mb-0.5">
-                  <div
-                    data-testid="navbar-user-avatar"
-                    className="w-6 h-6 rounded-full bg-gradient-to-br from-[#8C2C45] to-[#5A0F24] text-[#F3EFE6] font-extrabold text-[10px] flex items-center justify-center shadow-xs ring-1 ring-[#C9B8A6] group-hover:ring-[#8C2C45]"
-                  >
-                    {getInitials(displayName)}
+                  <div data-testid="navbar-user-avatar">
+                    <UserAvatar
+                      src={avatarUrl}
+                      name={displayName}
+                      className="w-6 h-6 shadow-xs ring-1 ring-[#C9B8A6] group-hover:ring-[#8C2C45]"
+                      textClassName="text-[10px]"
+                    />
                   </div>
                   <span className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white" />
                 </div>
@@ -264,9 +291,12 @@ export default function DashboardLayout({ children }) {
               {showUserMenu && (
                 <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#C9B8A6]/40 p-3 z-50 animate-in fade-in duration-150">
                   <div className="flex items-center gap-2.5 pb-3 border-b border-[#C9B8A6]/20">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8C2C45] to-[#5A0F24] text-[#F3EFE6] font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
-                      {getInitials(displayName)}
-                    </div>
+                    <UserAvatar
+                      src={avatarUrl}
+                      name={displayName}
+                      className="w-10 h-10 shrink-0 shadow-xs"
+                      textClassName="text-sm"
+                    />
                     <div className="flex-1 min-w-0">
                       <h4
                         data-testid="navbar-user-name"

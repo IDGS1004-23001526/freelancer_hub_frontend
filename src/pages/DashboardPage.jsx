@@ -156,7 +156,7 @@ export default function DashboardPage() {
           ...prev,
           professionalTitle: res.data.professionalTitle || prev.professionalTitle,
           location: res.data.location || prev.location,
-          avatarUrl: resolveAvatarUrl(res.data.avatarUrl || prev.avatarUrl),
+          avatarUrl: resolveAvatarUrl(res.data.avatarUrl ?? null),
         }));
       }
     } catch {

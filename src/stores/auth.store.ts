@@ -158,6 +158,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       localStorage.removeItem('fh_access_token');
       localStorage.removeItem('fh_refresh_token');
       localStorage.removeItem('fh_user');
+      // Caché de perfil compartido de versiones anteriores (mostraba datos de otra cuenta)
+      localStorage.removeItem('fh_local_profile');
 
       set({
         user: null,

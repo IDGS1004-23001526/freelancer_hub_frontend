@@ -4,6 +4,7 @@ import { X, Sparkles, CheckCircle2, Briefcase, FolderGit2, Code2, DollarSign, Ex
 import { profileApi } from '../../../api/profile.api.js';
 import Button from '../../ui/Button.jsx';
 import Input from '../../ui/Input.jsx';
+import { localProfileKey } from '../../../utils/local-profile.js';
 
 const POPULAR_SKILLS = [
   'React',
@@ -95,7 +96,7 @@ export default function ProfileCompletionModal({
         }
       } else {
         // Fallback local storage
-        const saved = localStorage.getItem('fh_local_profile');
+        const saved = localStorage.getItem(localProfileKey());
         if (saved) {
           const parsed = JSON.parse(saved);
           const fName = parsed.firstName || parsed.first_name || '';
@@ -170,9 +171,9 @@ export default function ProfileCompletionModal({
       const apiFn = profileApi.updateProfile || profileApi.updateProfessionalInfo;
       await apiFn(payload).catch((err) => {
         // Guardar localmente si falla conexión
-        const existing = JSON.parse(localStorage.getItem('fh_local_profile') || '{}');
+        const existing = JSON.parse(localStorage.getItem(localProfileKey()) || '{}');
         localStorage.setItem(
-          'fh_local_profile',
+          localProfileKey(),
           JSON.stringify({ ...existing, ...payload })
         );
       });
@@ -231,11 +232,11 @@ export default function ProfileCompletionModal({
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
-        const existing = JSON.parse(localStorage.getItem('fh_local_profile') || '{}');
+        const existing = JSON.parse(localStorage.getItem(localProfileKey()) || '{}');
         const list = existing.portfolioItems || [];
         list.unshift(simulated);
         localStorage.setItem(
-          'fh_local_profile',
+          localProfileKey(),
           JSON.stringify({ ...existing, portfolioItems: list })
         );
         return { data: simulated };
@@ -259,10 +260,10 @@ export default function ProfileCompletionModal({
     setActionLoading(true);
     try {
       await profileApi.deletePortfolioItem(itemId).catch(() => {
-        const existing = JSON.parse(localStorage.getItem('fh_local_profile') || '{}');
+        const existing = JSON.parse(localStorage.getItem(localProfileKey()) || '{}');
         const list = (existing.portfolioItems || []).filter((it) => it.id !== itemId);
         localStorage.setItem(
-          'fh_local_profile',
+          localProfileKey(),
           JSON.stringify({ ...existing, portfolioItems: list })
         );
       });
@@ -320,9 +321,9 @@ export default function ProfileCompletionModal({
     setActionLoading(true);
     try {
       await profileApi.updateSkills({ skills }).catch(() => {
-        const existing = JSON.parse(localStorage.getItem('fh_local_profile') || '{}');
+        const existing = JSON.parse(localStorage.getItem(localProfileKey()) || '{}');
         localStorage.setItem(
-          'fh_local_profile',
+          localProfileKey(),
           JSON.stringify({ ...existing, skills })
         );
       });

@@ -43,6 +43,7 @@ import { profileApi } from '../api/profile.api.js';
 
 import UserAvatar from '../features/ui/UserAvatar.jsx';
 import { DEFAULT_AVATAR, resolveAvatarUrl } from '../utils/avatar.js';
+import { localProfileKey, AVATAR_UPDATED_EVENT } from '../utils/local-profile.js';
 
 export default function ProfilePage() {
   const { user } = useAuthStore();
@@ -119,7 +120,7 @@ export default function ProfilePage() {
     setLoading(true);
 
     // 1. Cargar datos locales inmediatamente para persistencia instantánea y evitar reseteos
-    const saved = localStorage.getItem('fh_local_profile');
+    const saved = localStorage.getItem(localProfileKey());
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -166,7 +167,7 @@ export default function ProfilePage() {
             skills: normalizedSkills.length > 0 ? normalizedSkills : prev.skills,
             portfolioItems: p.portfolioItems && p.portfolioItems.length > 0 ? p.portfolioItems : prev.portfolioItems,
           };
-          localStorage.setItem('fh_local_profile', JSON.stringify(next));
+          localStorage.setItem(localProfileKey(), JSON.stringify(next));
           return next;
         });
       }
@@ -229,7 +230,7 @@ export default function ProfilePage() {
     // Actualización inmediata optimista
     setProfile((prev) => {
       const next = { ...prev, ...payload };
-      localStorage.setItem('fh_local_profile', JSON.stringify(next));
+      localStorage.setItem(localProfileKey(), JSON.stringify(next));
       return next;
     });
     setQuickRate(rateNum);
@@ -246,7 +247,7 @@ export default function ProfilePage() {
             lastName: res.data.lastName || payload.lastName,
             hourlyRate: res.data.hourlyRate !== undefined && res.data.hourlyRate !== null ? Number(res.data.hourlyRate) : rateNum,
           };
-          localStorage.setItem('fh_local_profile', JSON.stringify(next));
+          localStorage.setItem(localProfileKey(), JSON.stringify(next));
           return next;
         });
       }
@@ -285,7 +286,7 @@ export default function ProfilePage() {
       setFeedback({ type: 'success', text: `Habilidad "${trimmed}" guardada.` });
     }
 
-    localStorage.setItem('fh_local_profile', JSON.stringify({ ...profile, skills: updatedSkills }));
+    localStorage.setItem(localProfileKey(), JSON.stringify({ ...profile, skills: updatedSkills }));
     setNewCustomSkill('');
     setTimeout(() => setFeedback(null), 2500);
   };
@@ -305,7 +306,7 @@ export default function ProfilePage() {
       setFeedback({ type: 'success', text: `Habilidad "${skillToRemove}" removida.` });
     }
 
-    localStorage.setItem('fh_local_profile', JSON.stringify({ ...profile, skills: updatedSkills }));
+    localStorage.setItem(localProfileKey(), JSON.stringify({ ...profile, skills: updatedSkills }));
     setTimeout(() => setFeedback(null), 2500);
   };
 
@@ -324,6 +325,7 @@ export default function ProfilePage() {
       const res = await profileApi.uploadAvatar(file);
       if (res?.data?.avatarUrl) {
         setProfile((prev) => ({ ...prev, avatarUrl: resolveAvatarUrl(res.data.avatarUrl) }));
+        window.dispatchEvent(new CustomEvent(AVATAR_UPDATED_EVENT, { detail: res.data.avatarUrl }));
       }
       setFeedback({ type: 'success', text: 'Foto de perfil subida exitosamente' });
     } catch (err) {
@@ -351,7 +353,7 @@ export default function ProfilePage() {
     // 1. Actualización visual instantánea en la interfaz
     setProfile((prev) => {
       const next = { ...prev, hourlyRate: rateNum };
-      localStorage.setItem('fh_local_profile', JSON.stringify(next));
+      localStorage.setItem(localProfileKey(), JSON.stringify(next));
       return next;
     });
     setFormData((prev) => ({ ...prev, hourlyRate: String(rateNum) }));
@@ -378,7 +380,7 @@ export default function ProfilePage() {
 
       setProfile((prev) => {
         const next = { ...prev, hourlyRate: updatedRate };
-        localStorage.setItem('fh_local_profile', JSON.stringify(next));
+        localStorage.setItem(localProfileKey(), JSON.stringify(next));
         return next;
       });
       setFeedback({ type: 'success', text: `Tarifa actualizada a $${updatedRate} USD/h exitosamente en la base de datos.` });

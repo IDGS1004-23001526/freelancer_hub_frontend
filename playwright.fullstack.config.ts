@@ -12,6 +12,7 @@ import path from 'node:path';
  *   API_URL            URL de la API (por defecto http://localhost:4000/api)
  *   SLA_LOG_DIR        carpeta logs/sla del backend; cada paso se registra ahí como módulo E2E_UI
  *   CHROMIUM_PATH      navegador del sistema, si no se instaló el de Playwright
+ *   E2E_CHANNEL        msedge o chrome instalados (en Windows se usa Edge, que viene con el sistema)
  *   E2E_HEADED=1       muestra el navegador (útil en una demostración)
  *   E2E_OUTPUT_DIR     capturas y trazas de fallas; van fuera del proyecto porque Vite recarga la
  *                      página cada vez que cambia un archivo dentro de él
@@ -28,6 +29,7 @@ export default defineConfig({
     headless: process.env.E2E_HEADED !== '1',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
+    channel: process.env.E2E_CHANNEL || undefined,
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || undefined,
       slowMo: process.env.E2E_HEADED === '1' ? 250 : 0,

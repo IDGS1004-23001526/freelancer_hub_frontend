@@ -1,11 +1,13 @@
 const DEFAULT_API_BASE: string = import.meta.env.VITE_API_URL || 'https://api.freelancerhub.org/api';
 const API_ORIGIN = DEFAULT_API_BASE.replace(/\/api\/?$/, '');
 
-export const DEFAULT_AVATAR = '/avatar-sample.jpg';
+/** Sin foto: la UI muestra iniciales (UserAvatar). */
+export const DEFAULT_AVATAR: string | null = null;
 
 export function resolveAvatarUrl(url?: string | null): string | null {
   if (!url) return null;
-  if (url === '/avatar-sample.jpg') return '/avatar-sample.jpg';
+  // Valor heredado de la foto de muestra: se trata como "sin foto"
+  if (url === '/avatar-sample.jpg') return null;
   if (url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
   if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`;

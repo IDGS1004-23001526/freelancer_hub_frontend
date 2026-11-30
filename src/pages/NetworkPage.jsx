@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import DashboardLayout from '../layouts/DashboardLayout.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -69,7 +70,6 @@ export default function NetworkPage() {
   const { startConversation } = useChatStore();
 
   const currentUserId = user?.id || user?.sub || '';
-  const isClient = user?.role === 'CLIENT';
 
   // State
   const [activeTab, setActiveTab] = useState('people'); // 'people' | 'projects'
@@ -474,43 +474,8 @@ export default function NetworkPage() {
   }, [networkProjects, search, selectedSkill]);
 
   return (
-    <div className="min-h-screen bg-[#F3EFE6] text-[#2b1b1e]">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#C9B8A6]/40 px-4 sm:px-8 h-14 flex items-center justify-between shadow-xs">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="p-2 rounded-xl hover:bg-[#F3EFE6] text-[#5A0F24] transition cursor-pointer"
-            title="Volver al inicio"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#8C2C45]" />
-            <h1 className="text-base sm:text-lg font-extrabold text-[#5A0F24]">Mi red</h1>
-          </div>
-          <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#8C2C45]/10 text-[#8C2C45] border border-[#8C2C45]/20">
-            {isClient ? 'Modo Cliente' : 'Modo Freelancer'}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            to="/projects"
-            className="text-xs font-bold text-[#8C2C45] hover:text-[#5A0F24] flex items-center gap-1.5 transition"
-          >
-            <Briefcase className="w-4 h-4" />
-            <span className="hidden sm:inline">Explorar proyectos</span>
-          </Link>
-          <button
-            onClick={() => navigate('/messages')}
-            className="p-2 rounded-xl hover:bg-[#F3EFE6] text-[#5A0F24] transition cursor-pointer"
-            title="Bandeja de mensajes"
-          >
-            <MessageSquare className="w-4 h-4 text-[#8C2C45]" />
-          </button>
-        </div>
-      </header>
+    <DashboardLayout>
+    <div className="text-[#2b1b1e]">
 
       <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {/* Main Tab Switcher */}
@@ -1002,5 +967,6 @@ export default function NetworkPage() {
         )}
       </main>
     </div>
+    </DashboardLayout>
   );
 }

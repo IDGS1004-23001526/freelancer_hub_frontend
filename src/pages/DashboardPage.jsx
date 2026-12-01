@@ -35,6 +35,8 @@ import { useChatStore } from '../stores/chat.store.js';
 import { profileApi } from '../api/profile.api.js';
 import ProjectChatDrawer from '../features/chat/components/ProjectChatDrawer.jsx';
 
+import { DEFAULT_AVATAR, resolveAvatarUrl } from '../utils/avatar.js';
+
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
@@ -43,18 +45,62 @@ export default function DashboardPage() {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const currentUser = user || {
-    id: 'usr_me',
-    fullName: 'Christopher Isaac Rivera Valderrama',
-    email: 'christoferriveravalderrama@gmail.com',
+    id: '',
+    fullName: '',
+    email: '',
     role: 'FREELANCER',
   };
 
   // State del perfil para la tarjeta izquierda
   const [profileData, setProfileData] = useState({
-    professionalTitle: 'Desarrollador de Software Multiplataforma | Desarrollo Web | React | Node.js',
-    location: 'León y alrededores, México',
-    avatarUrl: '/avatar-sample.jpg',
+    professionalTitle: '',
+    location: '',
+    avatarUrl: DEFAULT_AVATAR,
   });
+  const [devNews, setDevNews] = useState([]);
+  const [showAllNews, setShowAllNews] = useState(false);
+
+  useEffect(() => {
+    Promise.all([
+      fetch('https://dev.to/api/articles?tag=spanish&per_page=15').then((r) => (r.ok ? r.json() : [])),
+      fetch('https://dev.to/api/articles?tag=espanol&per_page=10').then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([spanish, espanol]) => {
+        const merged = [...(Array.isArray(spanish) ? spanish : []), ...(Array.isArray(espanol) ? espanol : [])];
+        const uniqueMap = new Map();
+        merged.forEach((a) => {
+          if (a?.id && !uniqueMap.has(a.id)) uniqueMap.set(a.id, a);
+        });
+        const data = Array.from(uniqueMap.values());
+        if (data.length > 0) {
+          setDevNews(data);
+          const feedArticles = data.map((article) => ({
+            id: `devto-${article.id}`,
+            author: {
+              name: article.user?.name || 'Dev.to',
+              avatarText: (article.user?.name || 'DV').slice(0, 2).toUpperCase(),
+              headline:
+                Array.isArray(article.tag_list) && article.tag_list.length > 0
+                  ? article.tag_list.slice(0, 3).map((t) => `#${t}`).join(' ')
+                  : 'Desarrollo de Software',
+              verified: true,
+            },
+            time: article.readable_publish_date || 'Reciente',
+            text: `${article.title}${article.description ? ` — ${article.description}` : ''}`,
+            imageUrl: article.cover_image || article.social_image || null,
+            likes: article.public_reactions_count || 0,
+            comments: article.comments_count || 0,
+            isFollowing: false,
+            isLiked: false,
+          }));
+          setPosts((prev) => {
+            const existingIds = new Set(prev.map((p) => p.id));
+            return [...feedArticles.filter((a) => !existingIds.has(a.id)), ...prev];
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Modal para crear publicación
   const [isCreatePostModalOpen, setIsCreatePostModalOpen] = useState(false);
@@ -134,7 +180,7 @@ export default function DashboardPage() {
           ...prev,
           professionalTitle: res.data.professionalTitle || prev.professionalTitle,
           location: res.data.location || prev.location,
-          avatarUrl: res.data.avatarUrl || prev.avatarUrl,
+          avatarUrl: resolveAvatarUrl(res.data.avatarUrl || prev.avatarUrl),
         }));
       }
     } catch {
@@ -217,7 +263,7 @@ export default function DashboardPage() {
               <span>Inicio</span>
             </Link>
             <Link
-              to="/onboarding"
+              to="/network"
               className="flex flex-col items-center justify-center text-[#5A0F24]/70 hover:text-[#5A0F24] text-[11px] font-semibold py-1 px-2 border-b-2 border-transparent transition"
             >
               <Users className="w-5 h-5 mb-0.5" />
@@ -598,55 +644,38 @@ export default function DashboardPage() {
             <p className="text-[11px] font-semibold text-[#2b1b1e]/60 mb-3">Historias destacadas</p>
 
             <ul className="space-y-3 text-xs">
-              <li>
-                <a href="#noticias" className="group block">
-                  <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
-                    Chile supera el millón de personas sin ...
-                  </p>
-                  <span className="text-[10px] text-[#C9B8A6]">Hace 1 día • 298 lectores</span>
-                </a>
-              </li>
-              <li>
-                <a href="#noticias" className="group block">
-                  <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
-                    Las marcas más valiosas del mundo en ...
-                  </p>
-                  <span className="text-[10px] text-[#C9B8A6]">Hace 1 día • 267 lectores</span>
-                </a>
-              </li>
-              <li>
-                <a href="#noticias" className="group block">
-                  <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
-                    Anthropic se alista para salir a bolsa en ...
-                  </p>
-                  <span className="text-[10px] text-[#C9B8A6]">Hace 3 días • 548 lectores</span>
-                </a>
-              </li>
-              <li>
-                <a href="#noticias" className="group block">
-                  <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
-                    Los superricos agravan la crisis climática: ...
-                  </p>
-                  <span className="text-[10px] text-[#C9B8A6]">Hace 3 días • 519 lectores</span>
-                </a>
-              </li>
-              <li>
-                <a href="#noticias" className="group block">
-                  <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
-                    La IA está desgastando las habilidades de...
-                  </p>
-                  <span className="text-[10px] text-[#C9B8A6]">Hace 4 días • 451 lectores</span>
-                </a>
-              </li>
+              {devNews.length === 0 ? (
+                <li className="text-[#2b1b1e]/50 text-[11px]">Cargando noticias de desarrollo...</li>
+              ) : (
+                devNews.slice(0, showAllNews ? 8 : 5).map((article) => (
+                  <li key={article.id}>
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group block"
+                    >
+                      <p className="font-bold text-[#5A0F24] group-hover:text-[#8C2C45] line-clamp-1 leading-snug">
+                        {article.title}
+                      </p>
+                      <span className="text-[10px] text-[#C9B8A6]">
+                        {article.readable_publish_date} • {article.public_reactions_count} reacciones
+                      </span>
+                    </a>
+                  </li>
+                ))
+              )}
             </ul>
 
-            <button
-              onClick={() => alert('Cargando más noticias')}
-              className="mt-3 text-xs font-bold text-[#8C2C45] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <span>Mostrar más noticias</span>
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
+            {devNews.length > 5 && (
+              <button
+                onClick={() => setShowAllNews((prev) => !prev)}
+                className="mt-3 text-xs font-bold text-[#8C2C45] hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>{showAllNews ? 'Mostrar menos' : 'Mostrar más noticias'}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllNews ? 'rotate-180' : ''}`} />
+              </button>
+            )}
           </div>
 
           {/* FOOTER DISCRETO Y ELEGANTE */}

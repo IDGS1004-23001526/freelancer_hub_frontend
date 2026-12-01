@@ -5,6 +5,7 @@ import RegisterPage from '../pages/RegisterPage.jsx';
 import OnboardingPage from '../pages/OnboardingPage.jsx';
 import KanbanPage from '../pages/KanbanPage.tsx';
 import DashboardPage from '../pages/DashboardPage.jsx';
+import NetworkPage from '../pages/NetworkPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import ClientDashboardPage from '../pages/ClientDashboardPage.jsx';
 import CreateProjectPage from '../pages/CreateProjectPage.jsx';
@@ -13,6 +14,7 @@ import PaymentMethodsPage from '../pages/PaymentMethodsPage.jsx';
 import CandidateComparisonPage from '../pages/CandidateComparisonPage.jsx';
 import ContractKanbanPage from '../pages/ContractKanbanPage.jsx';
 import ContractFundingPage from '../pages/ContractFundingPage.jsx';
+import ContractScopePage from '../pages/ContractScopePage.jsx';
 import MessagesPage from '../pages/MessagesPage.jsx';
 import { useAuthStore } from '../stores/auth.store.js';
 
@@ -26,6 +28,7 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/dashboard" element={isClient ? <ClientDashboardPage /> : <DashboardPage />} />
+      <Route path="/network" element={<NetworkPage />} />
       <Route path="/client-dashboard" element={<ClientDashboardPage />} />
       <Route path="/social" element={<DashboardPage />} />
       <Route path="/profile" element={<ProfilePage />} />
@@ -39,6 +42,8 @@ export default function AppRoutes() {
       <Route path="/projects/:id/proposals" element={<CandidateComparisonPage />} />
       <Route path="/candidates" element={<CandidateComparisonPage />} />
       <Route path="/contracts" element={<ContractKanbanPage />} />
+      <Route path="/contracts/scope" element={<ContractScopePage />} />
+      <Route path="/contracts/:id/scope" element={<ContractScopePage />} />
       <Route path="/contracts/:id" element={<ContractKanbanPage />} />
       <Route path="/contracts/:id/fund" element={<ContractFundingPage />} />
       <Route path="/contracts/fund/:id" element={<ContractFundingPage />} />
